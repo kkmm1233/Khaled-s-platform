@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة خالد الحربي</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000000 100%);
+            color: white; 
+            text-align: center; 
+            margin: 0; 
+            padding: 0;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 450px; margin: 0 auto; padding: 20px; min-height: 100vh; position: relative; }
+        
+        .step { display: none; animation: fadeIn 0.5s ease-in-out; }
+        .active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* صفحة المنصة */
+        .main-title { color: #750580; font-size: 26px; margin-top: 40px; font-weight: bold; letter-spacing: 1px; }
+        .hub-card { 
+            background: rgba(255, 255, 255, 0.03); 
+            padding: 25px 15px; border-radius: 30px; 
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 20px;
+        }
+
+        .game-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white; border: none; padding: 18px; font-size: 18px;
+            border-radius: 15px; width: 100%; cursor: pointer; margin-bottom: 15px;
+            font-weight: bold; transition: 0.3s; display: block; text-decoration: none;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.2);
+        }
+        .game-btn:active { transform: scale(0.95); }
+
+        .coming-soon-btn {
+            background: #2a2a2a; color: #666; cursor: not-allowed; padding: 15px;
+            border-radius: 15px; width: 100%; margin-bottom: 12px; 
+            border: 1px solid #333; font-size: 14px; font-weight: bold;
+        }
+
+        /* وزن مربعات السوشيال ميديا */
+        .social-container { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 15px; 
+            margin-top: 25px; 
+        }
+        .social-box {
+            padding: 15px; border-radius: 18px; text-decoration: none;
+            color: white; font-weight: bold; font-size: 15px; 
+            transition: 0.3s; display: flex; flex-direction: column; 
+            align-items: center; justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .snapchat { background: #FFFC00; color: #000; }
+        .instagram { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+        .social-box:active { transform: scale(0.9); }
+
+        /* تنسيقات اللعبة */
+        .card { background: rgba(35, 35, 35, 0.8); padding: 25px; border-radius: 25px; border: 1px solid #444; margin-top: 20px; backdrop-filter: blur(10px); }
+        h1 { color: #e74c3c; font-size: 48px; margin-bottom: 10px; text-shadow: 0 0 15px rgba(231, 76, 60, 0.3); }
+        .footer-rights { margin-top: 40px; color: #555; font-size: 12px; font-weight: bold; padding-bottom: 20px; }
+        
+        select, input { padding: 16px; font-size: 16px; border-radius: 15px; width: 100%; margin: 10px 0; background: #1a1a1a; color: white; border: 1px solid #333; box-sizing: border-box; }
+        .main-btn { background: linear-gradient(45deg, #e74c3c, #c0392b); color: white; border: none; padding: 16px; font-size: 18px; border-radius: 50px; cursor: pointer; margin-top: 15px; width: 100%; font-weight: bold; transition: 0.3s; }
+        .btn-back { background: #333; font-size: 14px; margin-top: 12px; color: #bbb; border: none; padding: 12px; border-radius: 50px; width: 100%; cursor: pointer; }
+        
+        .role-box { background: #e74c3c; padding: 25px; border-radius: 20px; margin: 20px 0; display: none; animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        #step-sleep { background: #000; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 100; display: none; flex-direction: column; justify-content: center; align-items: center; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div id="step-hub" class="step active">
+            <p class="main-title">الألعاب-Games</p>
+            <div class="hub-card">
+                <button class="game-btn" onclick="showStep('step-home')">🎭 المافيا مع خالد 🎭</button>
+                <a href="liar.html" class="game-btn" style="background: linear-gradient(135deg, #f1c40f, #f39c12); color: black; text-decoration: none;">لعبة مين الكذاب؟ 🕵️‍♂️</a>
+                <div class="coming-soon-btn">⌛️Coming Soon-قــريبــا⌛️</div>
+            </div>
+
+            <div class="social-container">
+                <a href="https://snapchat.com/t/exP9PMom" target="_blank" class="social-box snapchat">
+                    <span style="font-size: 20px;">👻</span>
+                    سنابي
+                </a>
+                <a href="https://www.instagram.com/k2hd_1?igsh=MTMzMjd0b2pnaDc4NQ%3D%3D&utm_source=qr" target="_blank" class="social-box instagram">
+                    <span style="font-size: 20px;">📸</span>
+                    انستقرامي
+                </a>
+            </div>
+
+            <div class="footer-rights">
+                برمجة : خالد مسلم الحربي
+            </div>
+        </div>
+
+        <div id="step-home" class="step">
+            <h1>المافيا</h1>
+            <p style="font-size: 18px; color: #666;">لعبة المحنكين والذكاء </p>
+            <button class="main-btn" onclick="showStep('step-settings')" style="width: 220px;">دخول اللعبة 🎲</button>
+            <button class="btn-back" onclick="showStep('step-hub')"> 🏠 العودة للمنصة 🏠 </button>
+            <div class="footer-rights" style="position: absolute; bottom: 20px; width: 100%; left: 0;"></div>
+        </div>
+
+        <div id="step-settings" class="step">
+            <div class="card">
+                <h2 style="color: #e74c3c;">إعــدادات الجولــة</h2>
+                <label>عدد اللاعبين:</label>
+                <select id="totalPlayers"></select>
+                <label>عدد المافيا:</label>
+                <select id="mafiaCount">
+                    <option value="1">1 مافيا</option>
+                    <option value="2" selected>2 مافيا</option>
+                    <option value="3"> (يفضل فوق 13 لاعب) 3 مافيا</option>
+                </select>
+                <label>هل يوجد دكتور؟ 🚑</label>
+                <select id="hasDoctor"><option value="yes">نعم</option><option value="no">لا</option></select>
+                <label>هل يوجد ليدر؟ 👑</label>
+                <select id="hasLeader"><option value="no">لا</option><option value="yes">نعم</option></select>
+                <button class="main-btn" onclick="setupPlayerNames()">التالي 📝</button>
+                <button class="btn-back" onclick="showStep('step-home')">رجوع</button>
+            </div>
+        </div>
+
+        <div id="step-names" class="step">
+            <div class="card">
+                <h2 style="color: #e74c3c;">تسجيل الأسماء(بالترتيب)</h2>
+                <div id="namesContainer"></div>
+                <button class="main-btn" onclick="validateAndStart()"> 🎭 توزيع الأدوار 🎭 </button>
+                <button class="btn-back" onclick="showStep('step-settings')">تعديل الإعدادات</button>
+            </div>
+        </div>
+
+        <div id="step-distribute" class="step">
+            <div class="card">
+                <p style="color: #888;">مرر الجوال للاعب:</p>
+                <h2 id="currentPlayerName" style="font-size: 35px; margin: 10px 0; color: #fff;">--</h2>
+                <div id="roleBox" class="role-box"><h2 id="roleName" style="margin:0;">--</h2></div>
+                <button id="actionBtn" class="main-btn" onclick="toggleRole()">كشف الدور(لحد يشوف معاك⚠️)</button>
+            </div>
+        </div>
+
+        <div id="step-sleep" class="step">
+            <h1 style="font-size: 40px;">🌑 غمضوا عيونكم</h1>
+            <h2 style="color: #e74c3c; font-size: 28px;">وقت القتل! 🔪</h2>
+            <div style="margin-top: 40px;">
+                <p style="color: #ffd700; font-size: 20px;">GG</p>
+                <button class="btn-back" onclick="location.reload()" style="width: auto; padding: 12px 45px; border-radius: 50px; background: #e74c3c; color: white;">لعبة جديدة 🔄</button>
+            </div>
+            <div class="footer-rights" style="position: absolute; bottom: 30px; width: 100%; left: 0;">برمجة وتطوير: خالد مسلم الحربي</div>
+        </div>
+
+    </div>
+
+    <script>
+        let players = []; 
+        let currentIndex = 0;
+        let isRoleVisible = false;
+
+        const playerSelect = document.getElementById('totalPlayers');
+        for (let i = 4; i <= 20; i++) {
+            let opt = document.createElement('option');
+            opt.value = i; opt.innerHTML = i + " لاعبين";
+            if(i === 8) opt.selected = true;
+            playerSelect.appendChild(opt);
+        }
+
+        function showStep(stepId) {
+            document.querySelectorAll('.step').forEach(s => s.style.display = 'none');
+            const target = document.getElementById(stepId);
+            if(['step-sleep', 'step-home', 'step-hub'].includes(stepId)) {
+                target.style.display = 'flex';
+                target.style.flexDirection = 'column';
+                target.style.justifyContent = 'center';
+                target.style.alignItems = 'center';
+            } else {
+                target.style.display = 'block';
+            }
+            window.scrollTo(0,0);
+        }
+
+        function setupPlayerNames() {
+            const count = document.getElementById('totalPlayers').value;
+            const hasLeader = document.getElementById('hasLeader').value === 'yes';
+            const container = document.getElementById('namesContainer');
+            container.innerHTML = ''; 
+            for (let i = 1; i <= count; i++) {
+                container.innerHTML += `<input type="text" placeholder="اسم اللاعب ${i}" id="p${i}">`;
+            }
+            if(hasLeader) {
+                container.innerHTML += `<input type="text" style="border:2px solid #ffd700" placeholder="اسم الليدر 👑" id="leaderName">`;
+            }
+            showStep('step-names');
+        }
+
+        function validateAndStart() {
+            const total = parseInt(document.getElementById('totalPlayers').value);
+            const mafiaCount = parseInt(document.getElementById('mafiaCount').value);
+            const hasDoctor = document.getElementById('hasDoctor').value === 'yes';
+            const hasLeader = document.getElementById('hasLeader').value === 'yes';
+            
+            players = [];
+            let names = [];
+            for (let i = 1; i <= total; i++) {
+                let val = document.getElementById('p'+i).value.trim();
+                if (!val) { alert("سجل كل الأسماء يا بطل!"); return; }
+                names.push(val);
+            }
+
+            let roles = [];
+            for (let i = 0; i < mafiaCount; i++) roles.push("مافيا 🔪");
+            if (hasDoctor) roles.push("دكتور 🚑");
+            while (roles.length < total) roles.push("مواطن 👨‍🌾");
+            roles.sort(() => Math.random() - 0.5);
+
+            names.forEach((n, index) => {
+                players.push({ name: n, role: roles[index], isLeader: false });
+            });
+
+            if(hasLeader) {
+                const lName = document.getElementById('leaderName').value.trim();
+                if(!lName) { alert("سجل اسم الليدر!"); return; }
+                players.push({ name: lName, role: "ليدر اللعبة 👑", isLeader: true });
+            }
+            
+            currentIndex = 0;
+            showPlayerRole();
+            showStep('step-distribute');
+        }
+
+        function showPlayerRole() {
+            let p = players[currentIndex];
+            document.getElementById('currentPlayerName').innerText = p.name;
+            document.getElementById('roleName').innerText = p.role;
+            const rb = document.getElementById('roleBox');
+            
+            if(p.isLeader) { rb.style.background = "#ffd700"; rb.style.color = "#000"; }
+            else if(p.role.includes("مافيا")) { rb.style.background = "#e74c3c"; rb.style.color = "#fff"; }
+            else if(p.role.includes("دكتور")) { rb.style.background = "#27ae60"; rb.style.color = "#fff"; }
+            else { rb.style.background = "#2980b9"; rb.style.color = "#fff"; }
+            
+            rb.style.display = 'none';
+            document.getElementById('actionBtn').innerText = "كشف الدور 👁️";
+            isRoleVisible = false;
+        }
+
+        function toggleRole() {
+            if (!isRoleVisible) {
+                document.getElementById('roleBox').style.display = 'block';
+                document.getElementById('actionBtn').innerText = "إخفاء الدور ✅";
+                isRoleVisible = true;
+            } else {
+                currentIndex++;
+                if (currentIndex < players.length) {
+                    showPlayerRole();
+                } else {
+                    showStep('step-sleep');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

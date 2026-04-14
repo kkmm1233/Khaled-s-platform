@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مين الكذاب </title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000000 100%);
+            color: white; text-align: center; margin: 0; padding: 0; min-height: 100vh;
+        }
+        .container { max-width: 450px; margin: 0 auto; padding: 20px; }
+        .card { background: rgba(35, 35, 35, 0.9); padding: 25px; border-radius: 25px; border: 1px solid #444; margin-top: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); backdrop-filter: blur(10px); }
+        h1 { color: #f1c40f; text-shadow: 0 0 15px rgba(241, 196, 15, 0.4); }
+        .main-btn { background: linear-gradient(45deg, #f1c40f, #f39c12); color: black; border: none; padding: 15px; font-size: 18px; border-radius: 50px; cursor: pointer; margin-top: 15px; width: 100%; font-weight: bold; transition: 0.3s; }
+        .main-btn:active { transform: scale(0.95); }
+        .btn-back { background: #333; color: #bbb; border: none; padding: 10px; border-radius: 50px; width: 100%; cursor: pointer; margin-top: 10px; text-decoration: none; display: block; font-size: 14px; }
+        input, select { padding: 15px; width: 100%; box-sizing: border-box; border-radius: 15px; border: 1px solid #444; background: #111; color: white; margin: 8px 0; outline: none; }
+        .step { display: none; animation: fadeIn 0.5s; }
+        .active { display: block; }
+        .word-box { background: #f1c40f; color: black; padding: 25px; border-radius: 20px; font-size: 26px; font-weight: bold; margin: 15px 0; display: none; }
+        .score-badge { background: #444; padding: 8px 15px; border-radius: 50px; font-size: 13px; margin: 5px; display: inline-block; border: 1px solid #555; }
+        .voting-btn { background: #222; color: white; border: 1px solid #555; padding: 10px; margin: 4px; width: 46%; border-radius: 10px; cursor: pointer; font-size: 14px; }
+        .shuffling { animation: shuffleEffect 0.1s infinite; color: #f1c40f; font-size: 32px; font-weight: bold; }
+        @keyframes shuffleEffect { 0% { opacity: 0.4; } 50% { opacity: 1; } 100% { opacity: 0.4; } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="step-start" class="step active">
+            <h1> مين الكذاب؟ 🕵️‍♂️</h1>
+            <div class="card">
+                <label>عدد اللاعبين:</label>
+                <select id="playerCount"></select>
+                <label> نقاط الفوز:</label>
+                <select id="winScore">
+                    <option value="30">10(جوله وحده) </option>
+                    <option value="30">20 </option>
+                    <option value="30">30 </option>
+                    <option value="40">40 </option>
+                    <option value="50" selected>50 </option>
+                    <option value="60">60 </option>
+                    <option value="70">70 </option>
+                    <option value="80">80 </option>
+                    <option value="90">90 </option>
+                    <option value="100">100 </option>
+                </select>
+                <label>هل الكذاب يعرف نفسه؟</label>
+                <select id="liarKnowsSelf">
+                    <option value="no">لا (تشتيت بكلمة قريبة)</option>
+                    <option value="yes">نعم (يطلع له: أنت الكذاب)</option>
+                </select>
+                <button class="main-btn" onclick="setupNames()">التالي 📝</button>
+                <a href="index.html" class="btn-back">العودة للمنصة 🏠</a>
+            </div>
+        </div>
+
+        <div id="step-names" class="step">
+            <div class="card" id="namesArea"></div>
+            <button class="main-btn" onclick="startGame()">ابدأ الجولة 🚀</button>
+        </div>
+
+        <div id="step-play" class="step">
+            <div class="card">
+                <p>مرر الجوال لـ:</p>
+                <h2 id="currentName">--</h2>
+                <div id="wordDisplay" class="word-box"></div>
+                <button id="actionBtn" class="main-btn" onclick="handleTurn()">كشف الكلمة 👁️</button>
+            </div>
+        </div>
+
+        <div id="step-questions" class="step">
+            <div class="card">
+                <h2 style="color: #f1c40f;">وقت الأسئلة 💬</h2>
+                <div id="questionText" style="font-size: 20px; margin: 20px 0;"></div>
+                <button class="main-btn" onclick="generateNextQuestion()">السؤال التالي ➡️</button>
+                <div id="extraArea" style="display:none; margin-top:20px;">
+                    <p>باقي أحد يبي يسأل؟</p>
+                    <button class="voting-btn" onclick="alert('خذوا راحتكم!')">ايوه 🙋‍♂️</button>
+                    <button class="voting-btn" style="background:#f1c40f; color:black" onclick="startVoting()">لا، تصويت 🗳️</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="step-voting" class="step">
+            <div class="card">
+                <h2>تصويت سري 🤫</h2>
+                <p id="voterTurnName"></p>
+                <div id="votingOptions"></div>
+            </div>
+        </div>
+
+        <div id="step-result" class="step">
+            <div class="card">
+                <h2 id="shufflingName" class="shuffling">--</h2>
+                <div id="finalReveal" style="display:none;">
+                    <h2 id="targetStatus"></h2>
+                    <div id="liarGuessArea" style="display:none; margin-top:15px; border-top: 1px solid #444; padding-top:15px;">
+                        <p style="color:#f1c40f">يا كذاب.. خمن الكلمة (8 خيارات):</p>
+                        <div id="liarOptions"></div>
+                    </div>
+                    <div id="roundSummary"></div>
+                    <button class="main-btn" onclick="prepareNextRound()">جولة جديدة 🔄</button>
+                    <a href="index.html" class="btn-back">العودة للمنصة 🏠</a>
+                </div>
+            </div>
+        </div>
+
+        <div id="step-win" class="step">
+            <h1 style="font-size: 60px;">🏆</h1>
+            <div class="card">
+                <h2 id="winnerName" style="color:#f1c40f"></h2>
+                <a href="index.html" class="main-btn" style="text-decoration:none">العودة للمنصة 🏠</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // مكتبة كلمات ضخمة
+        const wordPairs = [
+            ["بيبسي", "كوكاكولا"], ["قهوة", "شاهي"], ["شاورما", "برجر"], ["عصير", "فيمتو"], ["حليب", "لبن"],
+            ["دجاج", "لحم"], ["خبز", "صامولي"], ["ماء", "نبع"], ["هوت دوغ", "مرتديلا"], ["مندي", "مظبي"],
+            ["كبسة", "بخاري"], ["باشميل", "لازانيا"], ["كريب", "بان كيك"], ["اندومي", "نودلز"], ["عسل", "مربى"],
+            ["جبنة", "قشطة"], ["فول", "تميس"], ["فلافل", "طعمية"], ["سوشي", "ورق عنب"], ["ستيك", "ريش"],
+            ["بيتزا", "فطائر"], ["حلاوة", "علك"], ["بسكويت", "كيك"], ["كورن فليكس", "شوفان"], ["سمبوسة", "سبرينغ رول"],
+            ["برتقال", "ليمون"], ["تفاح", "كمثرى"], ["موز", "مانجو"], ["فراولة", "توت"], ["خيار", "خس"],
+            ["طماطم", "صلصة"], ["بطاطس", "كوسا"], ["باذنجان", "قرع"], ["بصل", "ثوم"], ["بقدونس", "كزبرة"],
+            ["ماك", "بيك"], ["هارديز", "كنتاكي"], ["كودو", "سابوي"], ["دانكن", "ستاربكس"], ["نوتيلا", "لوتس"],
+            ["مقلوبة", "بخاري"], ["جريش", "سليق"], ["مرقوق", "مطازيز"], ["لقيمات", "بلح الشام"], ["كنافة", "بسبوسة"],
+            ["آيس كريم", "جيلاتو"], ["نعناع", "حبق"], ["زنجبيل", "كركم"], ["زعفران", "هيل"], ["فلفل", "بهارات"],
+            ["سينابون", "دونات"], ["بقل", "اقط"], ["جريش", "قرصان"], ["منسف", "مكمورة"], ["مطبق", "معصوب"],
+            ["تصبيرة", "لوزين"], ["جالكسي", "كيت كات"], ["مارس", "سنيكرز"], ["تويكس", "باونتي"], ["ليز", "تسالي"],
+            ["دوريتوس", "شيتوس"], ["بسكويت شاي", "ديمة"], ["ميرندا", "فانتا"], ["سفن اب", "سبرايت"], ["حمضيات", "ديو"],
+            ["تويو", "شاني"], ["راني", "سن كويك"], ["لبنة", "زبادي"], ["زبدة", "سمن"], ["خل", "خردل"],
+            ["مايونيز", "كاتشب"], ["شطة", "دقوس"], ["زيتون", "مخلل"], ["فستق", "كاجو"], ["لوز", "عين الجمل"],
+
+            // --- تقنية وتطبيقات (توسعة شاملة) ---
+            ["ايفون", "جالكسي"], ["سناب", "انستقرام"], ["يوتيوب", "تيك توك"], ["فيسبوك", "تويتر"], ["واتساب", "تليجرام"],
+            ["سوني", "اكس بوكس"], ["كمبيوتر", "لابتوب"], ["ايباد", "تابلت"], ["سماعة", "شاحن"], ["فلاش", "هاردسك"],
+            ["ماوس", "كيبورد"], ["مودم", "راوتر"], ["واي فاي", "بيانات"], ["شاشة", "بروجكتر"], ["كاميرا", "صورة"],
+            ["تطبيق", "موقع"], ["ايميل", "رسالة"], ["بلاك بيري", "نوكيا"], ["روبوت", "ذكاء اصطناعي"], ["ساعة ذكية", "سوار رياضي"],
+            ["نتفليكس", "شاهد"], ["أمازون", "نون"], ["جاهز", "هنقرستيشن"], ["مرسول", "تويوي"], ["أوبر", "كريم"],
+            ["تويتش", "ديسكورد"], ["زووم", "تيمز"], ["أبشر", "توكلنا"], ["حراج", "نصيب"], ["سبوتيفاي", "أنغامي"],
+            ["مايكروسوفت", "جوجل"], ["ويندوز", "ماك بوك"], ["كلاود", "سيرفر"], ["هكر", "مبرمج"], ["تشفير", "كلمة سر"],
+
+            // --- سيارات ونقل ---
+            ["مرسيدس", "بي ام دبليو"], ["تويوتا", "لكزس"], ["هيونداي", "كيا"], ["تسلا", "لوسيد"], ["سيارة", "دباب"],
+            ["طيارة", "هليكوبتر"], ["سفينة", "قارب"], ["قطار", "باص"], ["جواز", "هوية"], ["رخصة", "استمارة"],
+            ["بنزين", "ديزل"], ["تأمين", "فحص"], ["مطار", "محطة"], ["طريق", "نفق"], ["جسر", "إشارة"],
+            ["لاندكروزر", "نيسان باترول"], ["فورد", "جمس"], ["مازدا", "هوندا"], ["بورش", "فيراري"], ["رولز رويس", "بنتلي"],
+            ["كامري", "اكورد"], ["النترا", "كورولا"], ["يوكن", "تاهو"], ["شاص", "ربع"], ["هايلوكس", "ديماكس"],
+
+            // --- دول ومدن وأماكن ---
+            ["رياض", "جدة"], ["مكة", "مدينة"], ["دبي", "أبوظبي"], ["كويت", "قطر"], ["مصر", "سوريا"],
+            ["لندن", "باريس"], ["نيويورك", "لوس انجلوس"], ["طوكيو", "سيول"], ["البحرين", "عمان"], ["تركيا", "إيطاليا"],
+            ["جبل", "وادي"], ["بحر", "مسبح"], ["مطر", "ثلج"], ["برق", "رعد"], ["شمس", "قمر"],
+            ["صحراء", "غابة"], ["بركان", "زلزال"], ["نهر", "شلال"], ["جزيرة", "شاطئ"], ["فندق", "شاليه"],
+            ["الدمام", "الخبر"], ["تبوك", "أبها"], ["القصيم", "حائل"], ["المغرب", "تونس"], ["ألمانيا", "فرنسا"],
+            ["المتحف", "المعرض"], ["الحديقة", "الملاهي"], ["المول", "السوق"], ["المطار", "الميناء"], ["الملعب", "الصالة"],
+
+            // --- البيت وأدوات يومية ---
+            ["مطبخ", "صالة"], ["حمام", "مغسلة"], ["غرفة", "جناح"], ["سطح", "حوش"], ["مستودع", "كراج"],
+            ["نافذة", "باب"], ["كنبة", "كرسي"], ["سرير", "مخدة"], ["مروحة", "مكيف"], ["مراية", "لوحة"],
+            ["سجادة", "ستارة"], ["ثلاجة", "فريزر"], ["فرن", "مايكرويف"], ["غسالة", "نشافة"], ["مكنسة", "ممسحة"],
+            ["فنجال", "بيالة"], ["صحن", "ملعقة"], ["سكين", "مقص"], ["دلة", "ابريق"], ["بخور", "فحم"],
+            ["شاحن متنقل", "كيبل"], ["لمبة", "كشاف"], ["بطارية", "فيش"], ["طاولة", "مكتب"], ["رف", "دولاب"],
+            ["منشر ملابس", "مكواة"], ["لي", "هوز"], ["سطل", "طشت"], ["ليفة", "إسفنجة"], ["تلفزيون", "رسيفر"],
+            ["لحاف", "بطانية"], ["دولاب", "خزانة"], ["شماعة", "علاقة"], ["درج", "سلم"], ["مفتاح", "قفل"],
+
+            // --- ماركات وأزياء ---
+            ["نايكي", "اديداس"], ["بوما", "ريبوك"], ["شانيل", "ديور"], ["زارا", "اتش اند ام"], ["رولكس", "باتيك فيليب"],
+            ["ثوب", "بدلة"], ["جزمة", "شبشب"], ["شماغ", "غترة"], ["قبعة", "مظلة"], ["جاكيت", "بلوفر"],
+            ["قفازات", "شراب"], ["محفظة", "شنطة"], ["نظارة", "عدسات"], ["بخور", "عطر"], ["مكياج", "روج"],
+            ["قوتشي", "برادا"], ["لويس فيتون", "هيرميس"], ["سوارفسكي", "باندورا"], ["كارتير", "فان كليف"], ["نيو بالانس", "اسيكس"],
+
+            // --- رياضة ---
+            ["ميسي", "رونالدو"], ["برشلونة", "ريال مدريد"], ["هلال", "نصر"], ["اتحاد", "أهلي"], ["مدريد", "مانشستر"],
+            ["كورة", "سلة"], ["تنس", "بادل"], ["ملاكمة", "مصارعة"], ["سباحة", "غوص"], ["جري", "مشي"],
+            ["الشباب", "الاتفاق"], ["مان سيتي", "ليفربول"], ["نيمار", "مبابي"], ["بنزيما", "حمدالله"], ["سالم الدوسري", "عبدالرزاق حمدالله"],
+            ["ماراثون", "سباق"], ["دراجة", "سكوتر"], ["يوجا", "بيلاتس"], ["بروتين", "كرياتين"], ["رفع أثقال", "حديد"],
+
+            // --- حيوانات وطبيعة ---
+            ["صقر", "نسر"], ["أسد", "نمر"], ["حمامة", "عصفور"], ["سمك", "قرش"], ["جمل", "خروف"],
+            ["فيل", "زرافة"], ["تمساح", "ضفدع"], ["ثعبان", "سحلية"], ["نملة", "نحلة"], ["فراشة", "ناموسة"],
+            ["كلب", "قطة"], ["أرنب", "سنجاب"], ["بومة", "غراب"], ["دلفين", "حوت"], ["بقرة", "ماعز"],
+            ["ذيب", "ثعلب"], ["خفاش", "وطواط"], ["دجاجة", "بطة"], ["نحلة", "دبور"], ["سلحفاة", "حلزون"],
+
+            // --- منوعات دقيقة جداً ---
+            ["مدرسة", "جامعة"], ["كتاب", "دفتر"], ["قلم", "مرسام"], ["مستشفى", "مستوصف"], ["النهدي", "الدواء"],
+            ["الراجحي", "الاهلي"], ["كهرباء", "طاقة"], ["خريطة", "بوصلة"], ["نوم", "راحة"], ["ضحك", "وناسة"],
+            ["مكالمة", "فيديو"], ["صوت", "موسيقى"], ["خبر", "إشاعة"], ["كنز", "ذهب"], ["فضة", "الماس"],
+            ["رمل", "تراب"], ["خشب", "حديد"], ["بلاستيك", "زجاج"], ["محفظة", "خزنة"], ["ساعة يد", "ساعة حائط"],
+            ["صابون", "شامبو"], ["مناديل", "فوطة"], ["فازلين", "كريم"], ["فرشاة", "معجون"], ["بلياردو", "بلوت"],
+            ["كيرم", "ضومنة"], ["سينما", "مسرح"], ["دكتور", "مهندس"], ["طيار", "مضيف"], ["محامي", "قاضي"],
+            ["إجازة", "ويكيند"], ["رواتب", "عيدية"], ["الصبح", "الليل"], ["العصر", "المغرب"], ["الصيف", "الشتاء"],
+            ["النجاح", "الفوز"], ["الهدية", "المفاجأة"], ["السفر", "التمشية"], ["المخيم", "الشاليه"], ["البحر", "البر"],
+            ["نظارة شمسية", "برقع"], ["عقال", "طاقية"], ["مشط", "فرشاة شعر"], ["مقص اظافر", "مبرد"], ["سلسال", "خاتم"],
+            ["حلق", "خلخال"], ["ساعة رملية", "توقيت"], ["بصمة", "رمز سري"], ["ملف", "مجلد"], ["رابط", "كود"],
+            ["ستارة", "بلاك اوت"], ["اباجورة", "نجفة"], ["فيش", "توصيلة"], ["مبخرة", "مرش"], ["منفضة", "طفاية"],
+            ["مسمار", "صامولة"], ["مطرقة", "كماشة"], ["غراء", "تيب"], ["صبغ", "بوية"], ["جبس", "رخام"],
+            ["سيراميك", "باركية"], ["قرميد", "هنقر"], ["مسبح", "جاكوزي"], ["بخار", "ساونا"], ["تدليك", "مساج"],
+            ["صيدلية", "مختبر"], ["أشعة", "تحليل"], ["إبرة", "مغذي"], ["حبوب", "شراب دواء"], ["كمادة", "لصقة"],
+            ["شرطة", "مرور"], ["دفاع مدني", "إسعاف"], ["بلدية", "كهرباء"], ["محطة", "تموينات"], ["مغسلة ملابس", "خياط"],
+            ["حلاق", "سبا"], ["نادي صحي", "مراكن"], ["مكتبة", "قرطاسية"], ["العاب", "هدايا"], ["زهور", "شتلات"],
+            ["بخور عود", "مستكة"], ["لبان", "مر"], ["زعتر", "سماق"], ["ملح", "سكر"], ["فلفل اسود", "كمون"],
+            ["قرفة", "مسمار عويدي"], ["كركم", "كاري"], ["ورق غار", "هرد"], ["كاتشب", "خردل"], ["شطة كريستال", "رنا"],
+            ["طحينة", "دبس رمان"], ["خل تفاح", "خل ابيض"], ["شوفان كويكر", "شوربة"], ["فيمتو", "تانج"], ["سوبيا", "قمر الدين"],
+            ["كنافة خشنة", "ناعمة"], ["قيمات", "عوامة"], ["بسبوسة", "هريسة"], ["معمول", "كليجا"], ["غريبة", "بتيفور"],
+            ["فطيرة", "مناقيش"], ["بيتزا بالببروني", "خضار"], ["ورق عنب", "ملفوف محشي"], ["كبة", "سمبوسة لحم"], ["طعمية", "فلافل محشية"],
+            ["كبدة", "مقلقل"], ["تقاطيع", "كرشة"], ["كوارع", "روس"], ["مخ", "كلاوي"], ["شوربة عدس", "حريش"],
+            ["كشري", "مصقعة"], ["بامية", "ملوخية"], ["ايدام", "صالونة"], ["رز شعبي", "مندي"], ["بخاري", "كابلي"],
+            ["مضغوط", "مدفون"], ["مظبي", "حنيذ"], ["مطبق مالح", "حلو"], ["عريكة", "معصوب ملكي"], ["سمن", "عسل سدر"],
+            ["تمر خلاص", "سكري"], ["عجوة", "روثانة"], ["قشطة بلدي", "عسل"], ["خبز بر", "دقيق ابيض"], ["تميس", "مخبز"],
+            ["بسكويت مالح", "ريدز"], ["أوريو", "لوتس"], ["مارشميلو", "غزل بنات"], ["فشار", "شيبس"], ["حب فصص", "مكسرات"],
+            ["لوز بجلي", "فستق حلبي"], ["زبيب", "قراصيا"], ["تين مجفف", "مشمش"], ["جوز هند", "سمسم"], ["سماعة بلوتوث", "سلكية"],
+            ["باور بانك", "راس شاحن"], ["توصيلة كهرباء", "محول"], ["راوتر", "مقوي شبكة"], ["كاميرا مراقبة", "جرس ذكي"], ["تلفزيون سمارت", "بلازما"],
+            ["رسيفر", "دش"], ["بروجكتر", "سبورة بيضاء"], ["طابعة", "سكانر"], ["حبر", "ورق A4"], ["دباسة", "خرامة"],
+            ["مشرط", "غراء مسدس"], ["صلصال", "الوان خشبية"], ["دفتر تلوين", "قصص اطفال"], ["مكعبات", "لعبة تركيب"], ["عروسة", "دب لعبة"],
+            ["سيارة ريموت", "طيارة درون"], ["بلياردو", "هوكي هوائي"], ["كورة قدم", "كورة طائرة"], ["مضرب تنس", "ريشة"], ["سلة", "كرة يد"],
+            ["غوص", "تزلج على الماء"], ["صيد سمك", "قنص"], ["تخييم", "هايكنج"], ["تسلق جبال", "قفز مظلي"], ["فروسية", "سباق هجن"],
+            ["راليات", "تطعيس"], ["مقاومة", "تفحيط"], ["بحر هادي", "مواج"], ["شاطئ رملي", "صخري"], ["مرجان", "لؤلؤ"],
+            ["صدف", "قوقع"], ["اخطبوط", "حبار"], ["سرطان البحر", "جمبري"], ["كنعد", "هامور"], ["ناجل", "سي بأس"],
+            ["نبات ظل", "صبار"], ["ورد جوري", "ياسمين"], ["فل", "كادي"], ["نخلة", "شجرة سدر"], ["غصن", "جذع"],
+            ["تربة", "سماد"], ["سقي", "رشاشات"], ["مزارع", "راعي"], ["غنم", "ابل"], ["بقرة", "جاموس"],
+            ["حصان", "حمار"], ["بغل", "وعل"], ["غزال", "وضيحي"], ["ضب", "جربوع"], ["ارنب بري", "قطاة"],
+            ["قرد", "نسناس"], ["زرافة", "وحيد القرن"], ["كنغر", "كوالا"], ["باندا", "دب قطبي"], ["بطريق", "فق مة"],
+            ["عقرب", "عنكبوت"], ["خنفسا", "صرصور"], ["ذبانة", "ناموسة"], ["يرقة", "شرنقة"], ["نحل", "دبور"],
+            ["نمل", "ارضة"], ["غراب", "هدهد"], ["ببغاء", "كناري"], ["نعامة", "طاووس"], ["بطة", "وزة"],
+            ["موجة", "تيار"], ["مد", "جزر"], ["ضباب", "ندى"], ["عاصفة", "اعصار"], ["غيمة", "سحابة"],
+            ["كسوف", "خسوف"], ["مجرة", "ثقب اسود"], ["نيزك", "شهاب"], ["كوكب المريخ", "المشتري"], ["زحل", "الزهرة"],
+            ["شمال", "جنوب"], ["شرق", "غرب"], ["خريطة ورق", "قوقل ماب"], ["بوصلة", "قبلة"], ["توقيت مكة", "غرينتش"],
+            ["ساعة ايقاف", "منبه"], ["تقويم هجري", "ميلادي"], ["رمضان", "عيد الفطر"], ["الحج", "عيد الاضحى"], ["يوم التأسيس", "اليوم الوطني"],
+            ["مهرجان", "فعالية"], ["حفلة", "عزيمة"], ["عرس", "خطوبة"], ["استقبال", "وداع"], ["هدية", "عربون"],
+            ["باقة ورد", "درع"], ["شهادة", "جائزة"], ["تذكرة طيران", "قطار"], ["حجز فندق", "شقة مفروشة"], ["فيزا", "تأشيرة"],
+            ["جمارك", "تفتيش"], ["شناط سفر", "حقيبة ظهر"], ["ميزان", "متر قياس"], ["بوك", "محفظة بطاقات"], ["حصالة", "بنك"],
+            ["صراف", "تحويل"], ["تداول", "اسهم"], ["عملات", "بيتكوين"], ["فاتورة", "ايصال"], ["ضمان", "استرجاع"],
+            ["سوق حرة", "تنزيلات"], ["كوبون", "خصم"], ["كاش", "شبكة"], ["مدى", "فيزا كارد"], ["ابل باي", "اس تي سي باي"],
+            ["رقم سري", "بصمة وجه"], ["حساب بنكي", "ايبان"], ["قرض", "تمويل"], ["اقساط", "كاش"], ["جمعية", "توفير"]
+        ];
+
+        let players = [], currentIndex = 0, liarIndex, currentWord, baitWord, votes = {}, scores = {}, votingIndex = 0, winScore = 50;
+        let questionPairs = []; // تخزين أزواج الأسئلة العشوائية
+
+        const pSelect = document.getElementById('playerCount');
+        for(let i=3; i<=20; i++) { 
+            let opt = document.createElement('option'); opt.value = i; opt.innerText = i + " لاعبين"; 
+            if(i===4) opt.selected = true; pSelect.appendChild(opt); 
+        }
+
+        function showStep(id) { document.querySelectorAll('.step').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); window.scrollTo(0,0); }
+
+        function setupNames() {
+            winScore = parseInt(document.getElementById('winScore').value);
+            let count = document.getElementById('playerCount').value;
+            let area = document.getElementById('namesArea');
+            area.innerHTML = "<h2>سجل الأسماء</h2>";
+            for(let i=1; i<=count; i++) area.innerHTML += `<input type="text" placeholder="اسم اللاعب ${i}" id="n${i}">`;
+            showStep('step-names');
+        }
+
+        function startGame() {
+            let count = parseInt(document.getElementById('playerCount').value);
+            players = [];
+            for(let i=1; i<=count; i++) {
+                let name = document.getElementById('n'+i).value.trim() || `لاعب ${i}`;
+                if(!scores[name]) scores[name] = 0;
+                players.push({name: name, word: ""});
+            }
+            prepareNextRound();
+        }
+
+        function prepareNextRound() {
+            document.getElementById('finalReveal').style.display = 'none';
+            document.getElementById('liarGuessArea').style.display = 'none';
+            document.getElementById('extraArea').style.display = 'none';
+            
+            let pair = wordPairs[Math.floor(Math.random() * wordPairs.length)];
+            currentWord = pair[0]; baitWord = pair[1];
+            liarIndex = Math.floor(Math.random() * players.length);
+            let knowsSelf = document.getElementById('liarKnowsSelf').value === 'yes';
+            
+            players.forEach((p, i) => {
+                p.word = (i === liarIndex) ? (knowsSelf ? "أنت الكذاب! 🤫" : baitWord) : currentWord;
+            });
+
+            currentIndex = 0; votingIndex = 0; votes = {};
+            players.forEach(p => votes[p.name] = 0);
+            
+            // إنشاء أزواج أسئلة عشوائية
+            createRandomQuestions();
+            
+            updateTurn(); showStep('step-play');
+        }
+
+        function createRandomQuestions() {
+            let askers = [...players].sort(() => Math.random() - 0.5);
+            let answerers = [...players].sort(() => Math.random() - 0.5);
+            
+            // التأكد من أن الشخص لا يسأل نفسه
+            for(let i=0; i<askers.length; i++) {
+                if(askers[i].name === answerers[i].name) {
+                    let next = (i + 1) % askers.length;
+                    let temp = answerers[i];
+                    answerers[i] = answerers[next];
+                    answerers[next] = temp;
+                }
+            }
+            
+            questionPairs = askers.map((a, i) => ({ asker: a.name, target: answerers[i].name }));
+            currentIndex = 0; // نستخدمه هنا لتعقب دور السؤال
+        }
+
+        function updateTurn() {
+            document.getElementById('currentName').innerText = players[currentIndex].name;
+            document.getElementById('wordDisplay').innerText = players[currentIndex].word;
+            document.getElementById('wordDisplay').style.display = 'none';
+            document.getElementById('actionBtn').innerText = "كشف الكلمة 👁️";
+        }
+
+        function handleTurn() {
+            let btn = document.getElementById('actionBtn');
+            if(btn.innerText.includes("كشف")) {
+                document.getElementById('wordDisplay').style.display = 'block';
+                btn.innerText = "فهمت (إخفاء) ✅";
+            } else {
+                currentIndex++;
+                if(currentIndex < players.length) updateTurn();
+                else { 
+                    currentIndex = 0; // إعادة استخدامه للأسئلة
+                    showStep('step-questions'); 
+                    generateNextQuestion(); 
+                }
+            }
+        }
+
+        function generateNextQuestion() {
+            if(currentIndex < questionPairs.length) {
+                let pair = questionPairs[currentIndex];
+                document.getElementById('questionText').innerHTML = `دور <b style="color:#f1c40f">${pair.asker}</b> <br> يسأل <b style="color:#f1c40f">${pair.target}</b>`;
+                currentIndex++;
+            } else {
+                document.getElementById('extraArea').style.display = 'block';
+            }
+        }
+
+        function startVoting() {
+            if(votingIndex < players.length) {
+                let voter = players[votingIndex].name;
+                document.getElementById('voterTurnName').innerText = `دور: ${voter}`;
+                let options = document.getElementById('votingOptions');
+                options.innerHTML = "";
+                players.forEach(p => { if(p.name !== voter) {
+                    let b = document.createElement('button'); b.className = "voting-btn"; b.innerText = p.name;
+                    b.onclick = () => { votes[p.name]++; votingIndex++; startVoting(); };
+                    options.appendChild(b);
+                }});
+                showStep('step-voting');
+            } else revealResult();
+        }
+
+        function revealResult() {
+            showStep('step-result');
+            let maxVotes = -1, suspect = "";
+            for(let n in votes) { if(votes[n] > maxVotes) { maxVotes = votes[n]; suspect = n; } }
+            let i = 0; let inv = setInterval(() => { document.getElementById('shufflingName').innerText = players[i % players.length].name; i++; }, 100);
+            setTimeout(() => {
+                clearInterval(inv);
+                document.getElementById('shufflingName').innerText = suspect;
+                document.getElementById('finalReveal').style.display = 'block';
+                let isLiar = (players.find(p => p.name === suspect) === players[liarIndex]);
+                if(isLiar) {
+                    document.getElementById('targetStatus').innerText = "صح! كشفتوا الكذاب ✅";
+                    players.forEach(p => { if(p.name !== suspect && votes[p.name] > 0) scores[p.name] += 10; });
+                    showLiarOptions();
+                } else {
+                    document.getElementById('targetStatus').innerText = "غلط! هذا مواطن بريء ❌";
+                    scores[players[liarIndex].name] += 10;
+                    showRoundEnd();
+                }
+            }, 2000);
+        }
+
+        function showLiarOptions() {
+            document.getElementById('liarGuessArea').style.display = 'block';
+            let optsArea = document.getElementById('liarOptions');
+            optsArea.innerHTML = "";
+            let pool = wordPairs.map(p => p[0]).filter(w => w !== currentWord);
+            let choices = [currentWord];
+            while(choices.length < 8) {
+                let rw = pool[Math.floor(Math.random() * pool.length)];
+                if(!choices.includes(rw)) choices.push(rw);
+            }
+            choices.sort(() => Math.random() - 0.5);
+            choices.forEach(c => {
+                let b = document.createElement('button'); b.className = "voting-btn"; b.innerText = c;
+                b.onclick = () => {
+                    if(c === currentWord) { alert("كفو يا كذاب خمنت صح! +10 نقاط"); scores[players[liarIndex].name] += 10; }
+                    else alert("تخمين غلط! الكلمة كانت: " + currentWord);
+                    showRoundEnd();
+                };
+                optsArea.appendChild(b);
+            });
+        }
+
+        function showRoundEnd() {
+            let summary = "<h3>رصيد النقاط:</h3>";
+            let won = false;
+            for(let n in scores) {
+                summary += `<div class="score-badge">${n}: ${scores[n]}</div>`;
+                if(scores[n] >= winScore) { document.getElementById('winnerName').innerText = "🎉 البطل هو: " + n; won = true; }
+            }
+            document.getElementById('roundSummary').innerHTML = summary;
+            if(won) showStep('step-win');
+        }
+    </script>
+</body>
+</html>
